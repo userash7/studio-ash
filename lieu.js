@@ -557,18 +557,11 @@ function creerLieu({T,env,petit,BRUIT,temps}){
   // sa peau dans la ville : rouge tacheté de bleu
   const rougeP=(c,t)=>{const m=pierre(c,{y:-200,h:9999});m.uniforms.c0=m.uniforms.c;delete m.uniforms.c;m.uniforms.ta={value:new T.Vector3(...t)};m.fragmentShader=m.fragmentShader.replace("uniform vec3 uBr,c;","uniform vec3 uBr,c0,ta;").replace("void main(){vec3 N","void main(){vec3 c=mix(c0,ta,smoothstep(.69,.72,bruit(q*vec3(2.3,2.3,1.8)+7.)));vec3 N");return m};
 
-  /* ----- trois avions passent au-dessus de la ville. Le troisième, le planeur rouge du studio, prend feu, s'écrase sur le toit du studio, derrière l'enseigne, et y reste ; le premier lâche la bombe ----- */
+  /* ----- trois avions passent au-dessus de la ville. Ce sont trois planeurs rouges du studio. Le troisième prend feu, s'écrase sur le toit du studio, derrière l'enseigne, et y reste ; le premier lâche la bombe ----- */
   const CRASH=3.6,LACHE=4.6,DECRO=1.5,TOIT=new T.Vector3(-5,43.4,-8.6),VOL=new T.Vector3(28.5,-1.5,-23),avions=[];
-  {const tole=pierre([.62,.68,.68],{y:-200,h:9999}),bande=pierre([.1,.62,.45],{y:-200,h:9999}),sombreA=pierre([.07,.08,.09],{y:-200,h:9999}),rg=lueur(4,.25,.2,1),vt=lueur(0,3.312,1.9158,1),feuA=lueur(4.5,1.9,.4,1);
-    const helice=new T.MeshBasicMaterial({color:0x8a9491,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false,fog:false});
-    const aile=(l,a,b,f,e)=>{const s=new T.Shape();s.moveTo(-l,-f);s.lineTo(0,0);s.lineTo(l,-f);s.lineTo(l,-f-b);s.lineTo(0,-a);s.lineTo(-l,-f-b);s.closePath();return new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:false}).rotateX(Math.PI/2)};       // vue de dessus, le nez vers +z
-    const fus=new T.LatheGeometry([[0,-9.5],[.35,-9.3],[.8,-6],[1.25,-1],[1.3,4],[1.1,6.6],[.6,8],[0,8.5]].map(q=>new T.Vector2(...q)),18).rotateX(Math.PI/2);
+  {const peauP=rougeP([1.95,.09,.03],[.07,.2,.62]),rg=lueur(4,.25,.2,1),vt=lueur(0,3.312,1.9158,1),feuA=lueur(4.5,1.9,.4,1);
     for(let i=0;i<3;i++){const g=new T.Group();g.visible=false;g.rotation.order="YXZ";ville.add(g);
-      if(i<2){pose(fus,tole,0,0,0,g);pose(aile(12.5,3.8,1.7,1.4,.3),tole,0,.3,3,g);pose(aile(4.6,2.1,1.2,.9,.2),tole,0,.5,-6.6,g);
-      const de=new T.Shape();[[0,0],[2.6,0],[.9,3.6],[-.4,3.6]].forEach((q,k)=>de[k?"lineTo":"moveTo"](...q));de.closePath();pose(new T.ExtrudeGeometry(de,{depth:.22,bevelEnabled:false}).translate(0,0,-.11).rotateY(-Math.PI/2),bande,0,.5,-9.2,g);
-      pose(new T.SphereGeometry(.85,12,8),sombreA,0,.75,5.6,g).scale.set(1,.7,1.5);
-      for(const x of[-8,-4.3,4.3,8]){const z=3.1-Math.abs(x)*.11;pose(new T.CylinderGeometry(.5,.36,2.8,12).rotateX(Math.PI/2),bande,x,.05,z-.6,g);pose(new T.CircleGeometry(1.45,20),helice,x,.05,z+.95,g).userData.enVol=true}}
-      else pose(planeur,rougeP([1.95,.09,.03],[.07,.2,.62]),0,0,0,g);      // celui qui s'écrase : le planeur rouge du studio
+      pose(planeur,peauP,0,0,0,g);      // le petit jouet rouge du studio, en trois exemplaires
       for(const[m,x]of[[rg,-12.4],[vt,12.4]]){const f=pose(boule,m,x,.1,.6,g);f.scale.setScalar(.24);f.userData.enVol=true}
       let feu=null;if(i===2){feu=new T.Group();feu.position.set(4.3,.5,1.4);g.add(feu);pose(boule,feuA,0,0,0,feu).scale.set(.75,.75,1.5);
         const q=pose(new T.CylinderGeometry(2.4,.45,34,14,1,true).rotateX(-Math.PI/2),new T.ShaderMaterial({...melange,depthWrite:false,side:T.DoubleSide,uniforms:{uT:temps},vertexShader:"varying vec3 q;varying vec2 v;void main(){v=uv;q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -611,7 +604,7 @@ function creerLieu({T,env,petit,BRUIT,temps}){
     if(i===2&&s>DECRO){const D=CRASH-DECRO,u=(s-DECRO)/D,u2=u*u,u3=u2*u;posB.copy(VOL).multiplyScalar(DECRO-LACHE).add(DEP).add(a.dec);
       o.set(0,0,0).addScaledVector(posB,2*u3-3*u2+1).addScaledVector(VOL,(u3-2*u2+u)*D).addScaledVector(TOIT,3*u2-2*u3);o.x+=(u3-u2)*105;o.y+=(u3-u2)*-62;o.z+=(u3-u2)*30}      // il arrive par la gauche et pique sur notre toit
     return o};
-  const vole=(nk,t)=>{const s=nk.vol,ici=s>=0&&s<13;
+  const vole=(nk,t)=>{const s=nk.vol,ici=s>=0&&s<13,peau=avions[0].g.children[0].material.uniforms;nk.plan===1?(peau.c0.value.set(.62,.035,.015),peau.ta.value.set(.03,.08,.27)):(peau.c0.value.set(1.95,.09,.03),peau.ta.value.set(.07,.2,.62));
     avions.forEach((a,i)=>{a.g.visible=ici&&nk.plan!==2&&nk.s<.3&&(i<2||s<CRASH);if(!a.g.visible)return;surRoute(a,i,s,posA);a.g.position.copy(posA);surRoute(a,i,Math.min(s+.05,i===2?CRASH+.05:99),dec);ville.localToWorld(dec);a.g.lookAt(dec);
       const u=i===2?Math.max(0,s-DECRO):0;a.g.rotateZ(.05*Math.sin(s*1.7+i*2)-(i===2?.5*Math.sin(Math.min(1,u/(CRASH-DECRO))*Math.PI)+u*u*.045:0));if(a.feu)a.feu.visible=s>.9});
     if(s>=CRASH)tCrash=t-(s-CRASH);      // une fois tombé, il ne bouge plus : ni la bombe ni la reconstruction ne l'enlèvent
