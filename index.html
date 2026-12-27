@@ -23,6 +23,39 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<div id="charge" aria-hidden="true"><canvas width="168" height="150"></canvas></div>
+<style>#charge{position:fixed;inset:0;z-index:9999;background:#030909;display:grid;place-items:center;transition:opacity .45s .2s}html:not(.js) #charge{display:none}
+#charge canvas{width:calc(168px*var(--z,3));height:calc(150px*var(--z,3));image-rendering:pixelated;filter:drop-shadow(0 0 14px #36ceb966) drop-shadow(0 0 46px #36ceb933)}
+#charge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0000004d 2px 4px),radial-gradient(#0000 55%,#000a);pointer-events:none}
+#charge.off{opacity:0;pointer-events:none}#charge.off canvas{transform:scale(1.25,.006);filter:brightness(4);transition:transform .22s cubic-bezier(.7,0,.9,.4),filter .22s}</style>
+<script>
+// l'écran de chargement : le logo en pixels se remplit de lumière, une barre à blocs avance dessous, puis tout s'éteint comme une vieille télé
+(()=>{const d=document.getElementById("charge"),k=d.firstChild,g=k.getContext("2d"),W=168,H=150;
+  let vise=.06,vu=0,ok=null,fini=false,logo=null;const t0=performance.now(),prete=new Promise(r=>ok=r);
+  window.charge=v=>{vise=Math.max(vise,v);return new Promise(r=>{const f=()=>fini||vu>=v-.001?r():setTimeout(f,16);f()})};      // répond quand la barre y est vraiment
+  window.chargee=prete;
+  const fin=()=>{if(fini)return;fini=true;ok();d.classList.add("off");setTimeout(()=>d.remove(),800)};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||location.hash.length>1)return ok(),fini=true,d.remove();
+  const z=()=>d.style.setProperty("--z",Math.max(1.5,Math.min(4,Math.floor(Math.min(innerWidth/176,innerHeight/170)*2)/2)));z();addEventListener("resize",z);
+  d.addEventListener("click",fin);setTimeout(fin,14000);      // un clic la passe ; au pire elle s'efface toute seule
+  let l=null;try{l=localStorage.getItem("ash-langue")}catch{}l=new URLSearchParams(location.search).get("lang")||l||document.documentElement.lang;
+  const MOT={fr:"CHARGEMENT",es:"CARGANDO"}[l]||"LOADING";
+  const F={A:"0e11111f111111",C:"0e11101010110e",D:"1e11111111111e",E:"1f10101e10101f",G:"0e11101713110f",H:"1111111f111111",I:"0e04040404040e",L:"1010101010101f",M:"111b1515111111",N:"11191513111111",O:"0e11111111110e",R:"1e11111e141211",S:"0f10100e01011e",T:"1f040404040404",U:"1111111111110e",
+    0:"0e11131519110e",1:"040c040404040e",2:"0e11010204081f",3:"1f02040201110e",4:"02060a121f0202",5:"1f101e0101110e",6:"0608101e11110e",7:"1f010204080808",8:"0e11110e11110e",9:"0e11110f01020c","%":"18190204081303"};
+  const ecrit=(s,x,y,c)=>{g.fillStyle=c;for(const m of s){const f=F[m];if(f)for(let j=0;j<7;j++){const b=parseInt(f.substr(j*2,2),16);for(let i=0;i<5;i++)if(b>>(4-i)&1)g.fillRect(x+i,y+j,1,1)}x+=6}};
+  const im=new Image();im.onload=()=>{const n=84,c=document.createElement("canvas");c.width=c.height=n;const q=c.getContext("2d");q.drawImage(im,0,0,n*im.width/im.height,n);logo=[q.getImageData(0,0,n,n),n]};im.src="images/cpdiv6.png";
+  const peint=()=>{g.clearRect(0,0,W,H);const now=performance.now()-t0;
+    if(logo){const[s,n]=logo,o=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4;if(s.data[i+3]<110)continue;
+        const L=(s.data[i]*.3+s.data[i+1]*.59+s.data[i+2]*.11)/255,tr=((x+y)&1)*.10,v=Math.floor((L+tr)*4)/4,plein=1-y/n<=vu+.02,bord=plein&&1-y/n>vu-.02&&vu<.99,e=(x-y*.4-now*.09)%130,refl=plein&&e>-6&&e<0;      // quatre teintes seulement, tramées
+        const c=bord||refl?[225,255,248]:plein?[20+190*v*v,95+160*v,85+145*v]:[8+14*v,28+26*v,28+24*v];o.data.set([...c,255],i)}g.putImageData(o,(W-n)/2+1,0)}
+    ecrit(MOT,14,100,"#8fe9db");const pc=Math.round(vu*100)+"%";ecrit(pc,W-14-pc.length*6+1,100,"#e8fffa");
+    g.fillStyle="#36ceb9";g.fillRect(14,112,140,1);g.fillRect(14,125,140,1);g.fillRect(13,113,1,12);g.fillRect(154,113,1,12);
+    const B=17,a=vu*B;for(let i=0;i<B;i++){const r=i<Math.floor(a+.001);if(!r&&!(i<a&&now%240<120))continue;g.fillStyle=r?"#36ceb9":"#1a6f64";g.fillRect(16+i*8,115,7,8);if(r){g.fillStyle="#a8f5ea";g.fillRect(16+i*8,115,7,1);g.fillStyle="#1f8f80";g.fillRect(16+i*8,122,7,1)}}
+    ecrit("STUDIO ASH",54,137,"#2b7d72")};
+  let av=t0,plein=0;const pas=()=>{if(fini)return;const n=performance.now(),dt=Math.min(50,n-av)/1000;av=n;
+    vu=Math.min(vise,vu+dt*.8);      // jamais plus vite que 1,3 s : le temps de la voir
+    peint();if(vu>=1&&!plein)plein=n;if(plein&&n-plein>320)return fin();requestAnimationFrame(pas)};pas()})();
+</script>
 <canvas id="monde" aria-hidden="true"></canvas>
 <button id="cta3d" hidden></button><a id="dir3d" hidden href="https://www.instagram.com/mizayy_/" target="_blank" rel="noopener" aria-label="Instagram @mizayy_"></a><button id="disque3d" hidden data-ta="disque"></button>
 
@@ -199,7 +232,7 @@ html:not(.d3) .v3{display:none}
 #monde{position:fixed;inset:0;width:100%;height:100vh;height:max(100lvh,var(--plein,0px));z-index:0;opacity:0;pointer-events:none}
 .film,main,footer{position:relative;z-index:1}
 .d3 #monde{opacity:1}
-.d3 .film{height:810vh;height:calc(var(--vh,1vh)*810)}
+.d3 .film{height:705vh;height:calc(var(--vh,1vh)*705)}
 .d3 .a0 p{text-shadow:0 0 14px #040c0c,0 0 4px #040c0c}
 .duo{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .btn.s{background:#040c0c99;color:#fff;border-color:var(--arc)}.btn.s:hover{background:var(--volt)}
@@ -656,7 +689,7 @@ const tampon=(c,W,H)=>{                    // prépare un canvas net à la bonne
 };
 let recaler=()=>{};
 // [part du défilement en écrans, position dans le voyage] : la plongée, la ville et son dirigeable, l'arc, le studio, les étapes
-const TRAJET=(()=>{const k=[[0,0],[1.1,.108],[1.6,.18],[2.1,.325],[2.6,.395],[3.4,.437],[4.7,.588],[5.1,.622],[5.8,.725],[6.45,.85],[7.1,1]],n=k.length,L=k[n-1][0],x=k.map(a=>a[0]/L),y=k.map(a=>a[1]);
+const TRAJET=(()=>{const k=[[0,0],[.62,.082],[.82,.09],[1.05,.194],[1.42,.234],[1.62,.30],[1.92,.322],[2.22,.374],[2.48,.41],[2.8,.421],[3.25,.522],[3.38,.53],[3.65,.588],[4.05,.622],[4.75,.725],[5.4,.85],[6.05,1]],n=k.length,L=k[n-1][0],x=k.map(a=>a[0]/L),y=k.map(a=>a[1]);
   const d=x.slice(1).map((v,i)=>(y[i+1]-y[i])/(v-x[i])),m=x.map((_,i)=>i===0?d[0]:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));      // pentes adoucies : pas d'à-coup entre deux étapes
   return q=>{q=borne(q);let i=0;while(i<n-2&&q>x[i+1])i++;const h=x[i+1]-x[i],t=(q-x[i])/h,u=t*t,w=u*t;return borne((2*w-3*u+1)*y[i]+(w-2*u+t)*h*m[i]+(3*u-2*w)*y[i+1]+(w-u)*h*m[i+1])}})();
 const trajet=q=>document.documentElement.classList.contains("d3")?TRAJET(q):q;
@@ -776,21 +809,29 @@ function film(){
     setTimeout(()=>{scrollTo({top:hauteur("dispos"),behavior:"instant"});recaler();asp=0;c.remove("aspire");c.add("sorti");
       setTimeout(()=>{c.remove("saut");$("cal").querySelector(`[data-k="${e.jour}"]`)?.focus({preventScroll:true})},60);setTimeout(()=>c.remove("sorti"),1100)},DUREE+60)});
   for(const x of["wheel","touchmove"])addEventListener(x,ev=>{if(asp&&ev.cancelable)ev.preventDefault()},{passive:false});
-  const plat=x=>{if(x?.message)console.warn("3D indisponible :",x.message);monde=null;document.documentElement.classList.remove("d3")};   // sans 3D, l'onde 2D prend le relais
+  const plat=x=>{window.charge?.(1);if(x?.message)console.warn("3D indisponible :",x.message);monde=null;document.documentElement.classList.remove("d3")};   // sans 3D, l'onde 2D prend le relais
   const charger=src=>new Promise((ok,non)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=non;document.head.append(s)});
-  charger("three.min.js").then(()=>charger("lieu.js")).then(()=>charger("monde.js")).then(()=>{
+  const cran=v=>()=>{return window.charge?.(v)};
+  charger("three.min.js").then(()=>{window.charge?.(.45)}).then(()=>charger("lieu.js")).then(()=>{window.charge?.(.7)}).then(()=>charger("monde.js")).then(cran(.85)).then(()=>{
     monde=creerMonde($("monde"));bascule=performance.now();
     const caler=()=>document.documentElement.style.setProperty("--haut",(monde?monde.haut()*100:24)+"%");
     caler();addEventListener("resize",caler);
     const av=zone.offsetHeight,y=scrollY;document.documentElement.classList.add("d3");
     if(y>50){scrollTo({top:y<av-ecran()?y*(zone.offsetHeight-ecran())/(av-ecran()):y+zone.offsetHeight-av,behavior:"instant"});y0=scrollY}
+    window.charge?.(1);window.chargee?.then(()=>monde?.naitre());
     $("monde").addEventListener("webglcontextlost",plat);
   }).catch(plat);
   // « Entrer » : le voyage se joue tout seul ; le moindre geste rend la main
   let vol=0;const poser=()=>{vol=0};
   ["wheel","touchstart","keydown","pointerdown"].forEach(x=>addEventListener(x,poser,{passive:true}));
-  $("entrer").addEventListener("click",()=>{const de=scrollY,a=(zone.offsetHeight-ecran())*(monde?defile(.605):.6),id=vol=performance.now(),dure=monde?11000:9000;let q=0,av=id;      // le voyage ralentit le temps de lire la citation
-    const f=n=>{if(vol!==id)return;q=borne(q+Math.max(0,Math.min(100,n-av))/dure*(1-.5*lecture));av=n;scrollTo({top:de+(a-de)*(q<.12?q*q/.2112:q>.88?1-(1-q)**2/.2112:(q-.06)/.88),behavior:"instant"});if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+  // [secondes, moment du voyage] : la chute accélère, on perce les nuages, on freine sur la ville, puis on passe la fenêtre
+  const VOL=[[0,0],[.5,.02],[1.2,.08],[1.7,.088],[2.3,.165],[2.6,.196],[4.6,.232],[4.95,.262],[5.25,.30],[6.7,.322],[7.35,.362],[7.75,.374],[8.25,.384],[9,.41],[10.3,.419],[11.2,.522],[11.5,.529],[12.2,.588],[12.7,.605]];
+  const auVol=(()=>{const n=VOL.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((VOL[i+1][1]-VOL[i][1])/(VOL[i+1][0]-VOL[i][0]));
+    for(let i=0;i<n;i++)m.push(i===0||i===n-1?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
+    return s=>{if(s>=VOL[n-1][0])return VOL[n-1][1];let i=0;while(s>VOL[i+1][0])i++;const h=VOL[i+1][0]-VOL[i][0],t=(s-VOL[i][0])/h,u=t*t,w=u*t;return(2*w-3*u+1)*VOL[i][1]+(w-2*u+t)*h*m[i]+(3*u-2*w)*VOL[i+1][1]+(w-u)*h*m[i+1]}})();
+  $("entrer").addEventListener("click",()=>{const long=zone.offsetHeight-ecran(),de=scrollY,id=vol=performance.now(),fin3=VOL[VOL.length-1][0];let s=0,av=id;const c=document.documentElement.classList;c.add("vole");
+    const f=n=>{if(vol!==id){if(!vol)c.remove("vole");return}s+=Math.max(0,Math.min(60,n-av))/1000;av=n;      // un ordinateur lent ralentit le film au lieu de sauter des images
+      const y=monde?defile(auVol(s))*long:doux(borne(s/fin3))*.6*long;scrollTo({top:Math.max(y,de*(1-borne(s))),behavior:"instant"});if(s<fin3)requestAnimationFrame(f);else{vol=0;c.remove("vole")}};requestAnimationFrame(f)});
   const image=now=>{
     const dt=Math.min(60,Math.max(1,now-dernier));dernier=now;
     const avant=y0,H=innerHeight,long=Math.max(1,zone.offsetHeight-ecran());
@@ -897,7 +938,7 @@ hot?.ready?hot.ready(demarrer):demarrer(hot?.data);
 @keyframes braise{0%,100%{background:#a92614;box-shadow:0 0 0 3px #040c0c,0 0 0 5px #b84a32,0 0 8px #ff5a3040}40%{background:#e04324;box-shadow:0 0 0 3px #040c0c,0 0 0 5px #ff8a5c,0 0 30px #ff5a30b3}}
 @keyframes onde-croix{0%{opacity:.9;transform:none}75%,100%{opacity:0;transform:scale(1.55)}}
 @media(max-width:700px){.croix{right:12px;gap:10px}.croix i{width:44px;height:44px}.croix span{font-size:13px}}
-.bombe .croix,.aspire .croix{opacity:0;visibility:hidden}
+.bombe .croix,.aspire .croix,.vole .croix,.vole .taux{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.croix i,.croix i::after{animation:none}}
 html:not(.d3) .croix{display:none}              /* sans la ville en 3D, rien à détruire */
 #voile{position:fixed;inset:0;z-index:40;background:#020306;opacity:0;pointer-events:none;transition:opacity .4s}

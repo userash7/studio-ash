@@ -27,21 +27,41 @@ function creerLieu({T,env,petit,BRUIT,temps}){
   const espace=new T.Group();scene.add(espace);
   const fondu={value:0},CT=new T.Vector3(0,-26,-12),RT=22;
   const melange={transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,fog:false};
-  const terre=new T.Mesh(new T.SphereGeometry(RT,96,72),new T.ShaderMaterial({...melange,uniforms:{uT:temps,uF:fondu},
+  // carte dessinée une fois, centrée sur Barcelone et plus fine vers le centre : rouge = terres, vert = lumières des villes
+  const BCN=new T.Vector3(0,.85,.527).normalize(),NORD=new T.Vector3(0,.527,-.85).normalize(),PORTEE=1.35;
+  const carte=(()=>{const n=petit?1024:2048,c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),R=Math.PI/180,lo0=2.17*R,la0=41.39*R;
+    const pt=(lo,la)=>{lo=lo*R-lo0;la*=R;const x=Math.cos(la)*Math.sin(lo),y=Math.cos(la0)*Math.sin(la)-Math.sin(la0)*Math.cos(la)*Math.cos(lo),z=Math.sin(la0)*Math.sin(la)+Math.cos(la0)*Math.cos(la)*Math.cos(lo),a=Math.acos(Math.min(1,Math.max(-1,z))),h=Math.hypot(x,y)||1,k=(a/PORTEE)**.6*n/2;return[n/2+x/h*k,n/2-y/h*k,a]};
+    const forme=(s,coul)=>{const P=s.split(" ").map(q=>q.split(",").map(Number));g.beginPath();P.forEach((p,i)=>{const q=P[(i+1)%P.length],m=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/1.2));for(let j=0;j<m;j++){const u=j/m,b=j?.16:0,[X,Y]=pt(p[0]+(q[0]-p[0])*u+(al()-.5)*b,p[1]+(q[1]-p[1])*u+(al()-.5)*b);g.lineTo(X,Y)}});g.closePath();g.fillStyle=coul;g.fill()};
+    g.fillStyle="#000";g.fillRect(0,0,n,n);g.filter="blur("+n/1400+"px)";
+    const T1="#f00",MER="#000";
+    forme("-5.6,36 -6.3,36.6 -6.9,37.2 -7.9,37 -8.9,37 -8.8,38.4 -9.5,38.8 -8.9,40.2 -8.7,41.2 -8.9,42.1 -9.3,43 -8,43.75 -5.8,43.65 -3.8,43.5 -1.8,43.35 -1.4,44.5 -1.1,45.6 -2.2,47.1 -4.4,47.9 -4.7,48.5 -3,48.8 -1.6,48.65 -1.9,49.7 -1.1,49.4 .1,49.5 1.5,50.2 1.7,50.95 3.2,51.35 4.2,52.1 4.8,53 7,53.4 8.6,53.9 8.2,55.5 8.2,57 10.6,57.7 10.3,56.4 9.8,55.2 10,54.6 11,54.2 13.5,54.5 14.3,53.9 16.5,54.5 18.6,54.7 19.9,54.6 21.1,55.7 21,57 22.6,57.7 24.3,57.2 24.4,58.4 23.5,59.2 25.5,59.6 28,59.5 30.2,59.9 28.5,60.6 25,60.2 22.9,59.9 21.4,60.9 21.5,63 25.2,65 24.2,65.8 22.2,65.6 21.3,64.4 17.5,62.3 17.2,60.7 18.9,59.9 16.6,58.4 16.4,56.6 14.3,55.5 12.9,55.5 11.8,57.6 10.7,59.3 8.2,58.1 5.6,58.8 5,61 8.5,63.5 12.5,66 15,68.5 20,70 26,71 31,70.3 41,67.5 34,66.6 38,64 44,66.5 55,68.5 68,69 80,73 100,76 100,45 60,40 50,42 47,42.5 41.6,41.6 39,43.9 37.3,44.9 38.3,46.8 35,46.2 35.3,45.2 33.7,44.4 32.6,45.4 33,46.1 30.8,46.5 29.6,45.2 28.6,43.7 27.7,42.5 28.9,41.3 26.5,40.5 24,40.8 22.8,40.4 23.3,39.2 24,38 23.1,36.5 21.8,36.8 21.2,38.2 20.1,39.5 19.4,41 19.2,41.9 17,43.1 15.2,44.2 14,45 13.6,45.6 12.4,45.3 12.4,44.2 13.6,43.5 14.3,42.4 16.1,41.8 17,41.1 18.5,40.1 16.9,40.4 16.6,39.6 17.1,39 16.1,38 15.7,38.3 16.1,39 15.3,40.1 14.2,40.8 12.3,41.7 10.9,42.5 10.3,43.6 8.9,44.4 7.5,43.8 6.2,43.1 4.7,43.4 3.1,43.1 3.2,42.3 2.2,41.4 .9,41 -.2,39.8 .1,38.7 -.7,37.7 -2,36.8 -4.4,36.7",T1);
+    forme("26.2,40 27,37.2 29,36.4 30.6,36.8 32.5,36.1 36,36.7 35.8,34.5 34.5,31.6 32.3,31.2 32.6,29.9 34.9,29.4 39,21 43,13 52,17 59.8,22.5 56.3,26 51,24.5 48,30 56,27 67,25 73,19 77,8 80,15 88,22 100,20 100,46 41.6,41.7 38,41 35,42 31.5,41.2 29,41.2",T1);
+    forme("-5.9,35.8 -2.9,35.2 0,35.9 3,36.9 7,37 10,37.3 11,37 10.2,35.2 11.2,33.2 15.2,32.3 18,30.6 20,31 20,32.8 23,32.7 25.2,31.6 29,30.9 31,31.6 32.3,31.2 32.6,29.9 35.5,24 37.3,20.5 39.5,15.5 43.2,12 51.2,11.8 47,4 41,-2 40,-12 35,-20 32.5,-28 26,-34 18.5,-34 15,-27 12,-17 13,-8 9,0 9.5,4 4.5,6.3 -3,5 -7.5,4.4 -13,8.5 -17,13 -17.4,14.7 -16,19 -17,21 -14.8,25.5 -12.9,27.9 -9.8,29.8 -9.7,31.4 -6.9,34",T1);
+    forme("-5.3,50.1 -3.5,50.3 -1,50.75 1.3,51.2 .8,51.6 1.7,52.6 .2,53 -.3,54.2 -1.6,55.4 -2.1,56.5 -2,57.6 -4,57.7 -3.1,58.6 -5,58.6 -5.7,57.3 -5.5,55.8 -4.9,54.8 -3.2,54.9 -3,53.5 -4.5,53.2 -4.2,52.3 -5.1,51.8 -3,51.4",T1);
+    for(const s of["-6.2,52.2 -9.8,51.5 -10,53.4 -8.5,54.3 -7.3,55.3 -5.6,54.6","-22.5,63.9 -18.5,63.4 -14,64.8 -16,66.4 -22.5,66.3 -24,65.4","-43,60 -52,65 -54,70 -68,76 -60,82 -30,83.5 -18,78 -22,71 -38,65.6","9.4,43 8.6,42.4 9.2,41.4","8.2,40.9 9.6,41.1 9.6,39.2 8.4,39","12.5,38 15.6,38.2 15.1,36.7","2.4,39.6 3.1,39.9 3.4,39.7 3.05,39.3","1.25,39 1.6,39.1 1.4,38.85","3.8,40.05 4.3,39.9 4.2,39.8","23.6,35.5 26.3,35.2 24.8,34.95","32.3,35 34.5,35.6 33,34.6","12.3,55.9 12.5,55.2 11.2,55.3","-80,25 -81,31 -75.5,35.5 -70,42 -60,46 -56,52 -64,60 -78,62 -95,60 -95,25","15,79 27,80 18,76.7"])forme(s,T1);
+    forme("47,45 52,46.5 51,44 53,41.5 54,37 50,37.3 49,40.5",MER);
+    // les villes, la nuit
+    g.filter="none";g.globalCompositeOperation="lighter";
+    const V=[[2.17,41.42,3],[-3.7,40.4,3],[-.4,39.5,1.6],[-9.1,38.75,1.7],[-8.5,41.2,1.2],[-5.9,37.4,1.2],[-4.4,36.75,1],[-2.9,43.25,1.1],[-.9,41.65,.9],[2.1,41.6,1.2],[1.25,41.15,.7],[2.8,41.98,.6],[2.35,48.85,3.6],[4.85,45.75,1.5],[5.4,43.35,1.5],[1.45,43.6,1.2],[-.6,44.85,1],[7.2,43.72,1],[3.05,50.6,1.4],[-1.55,47.2,.9],[3.9,43.6,.7],[-.1,51.5,3.6],[-2.2,53.5,2.2],[-1.9,52.5,1.8],[-4.2,55.85,1.2],[-6.3,53.35,1.1],[4.4,50.85,2],[4.7,52.2,2.4],[7,51.4,2.8],[8.7,50.1,1.6],[10,53.55,1.5],[13.4,52.5,2],[11.6,48.1,1.6],[9.2,48.8,1.4],[8.5,47.4,1.2],[6.1,46.2,.8],[9.2,45.45,2.6],[7.7,45.05,1.4],[12.5,41.9,1.9],[14.25,40.85,1.8],[11.3,44.5,1.2],[13.4,38.1,.8],[15.1,37.5,.8],[16.9,41.1,.7],[9.1,39.25,.5],[2.65,39.57,.7],[16.4,48.2,1.5],[14.4,50.1,1.3],[19,47.5,1.4],[21,52.2,1.6],[19,50.2,1.5],[12.6,55.7,1.3],[18.05,59.3,1.3],[10.75,59.9,1],[24.9,60.2,1],[23.7,38,1.7],[29,41,2.6],[26.1,44.4,1.2],[23.3,42.7,.8],[20.5,44.8,1],[30.5,50.45,1.4],[37.6,55.75,3.2],[30.3,59.9,1.9],[32.85,39.9,1.4],[34.8,32,1.5],[31.2,30.05,3],[30.5,31,2.2],[3.05,36.7,1.7],[-.6,35.6,.8],[10.2,36.8,1.3],[13.2,32.85,.9],[-7.6,33.55,1.6],[-6.8,34,1],[-5.8,35.7,.7],[-8,31.6,.8],[46.7,24.7,1.6],[44.4,33.3,1.6],[51.4,35.7,2],[3.4,6.5,2],[-73.9,40.7,3]];
+    const lueur=(lo,la,r,a)=>{const[X,Y]=pt(lo,la);g.fillStyle=`rgba(0,255,0,${a})`;g.beginPath();g.arc(X,Y,r,0,7);g.fill()},u=n/2048;
+    for(const[lo,la,k]of V){for(let i=0;i<k*(petit?70:150);i++){const a=al()*6.283,d=(al()**2.4)*(.5+k*.42);lueur(lo+Math.cos(a)*d*1.35,la+Math.sin(a)*d,u*(.6+al()*.9),.25+.6*al())}lueur(lo,la,u*(1.4+k*.7),.8)}
+    for(let i=0;i<(petit?1500:3600);i++)lueur(-9+al()*36,36+al()*20,u*(.5+al()*.6),.15+.45*al());
+    for(let i=0;i<420;i++){const v=al()*1.1,b=(al()+al()-1)*.42;lueur(.8+v*2+b*.55-.1,41.05+v*.95-b*.6+.12,u*(.6+al()),.2+.35*al())}      // la côte catalane
+    const t=new T.CanvasTexture(c);t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t})();
+  const terre=new T.Mesh(new T.SphereGeometry(RT,96,72),new T.ShaderMaterial({...melange,uniforms:{uT:temps,uF:fondu,uC:{value:carte},uB0:{value:BCN},uN0:{value:NORD}},
     vertexShader:"varying vec3 n,w;void main(){n=normalize(position);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}",
-    fragmentShader:`varying vec3 n,w;uniform float uT,uF;${BRUIT}
+    fragmentShader:`varying vec3 n,w;uniform float uT,uF;uniform sampler2D uC;uniform vec3 uB0,uN0;${BRUIT}
     float f(vec3 p){return bruit(p)*.5+bruit(p*2.03)*.25+bruit(p*4.1)*.13+bruit(p*8.3)*.075+bruit(p*17.)*.045;}
     void main(){vec3 N=normalize(w-vec3(0.,-26.,-12.)),V=normalize(cameraPosition-w),S=normalize(vec3(-.75,.28,-.62));
-      float a=uT*.006;vec3 q=n;q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;
-      float c=f(q*3.1+4.),terre=smoothstep(.5,.535,c),jour=smoothstep(-.12,.45,dot(N,S));
-      vec3 col=mix(vec3(0,.027,.0218),vec3(.001,.0266,.0214),terre);
-      col+=jour*mix(vec3(0,.223,.1803),vec3(.0304,.2447,.2004),terre)*1.2;
-      float ville=smoothstep(.6,.85,bruit(q*13.))*(.25+.75*smoothstep(.45,.7,bruit(q*5.+9.)))*terre;                 // villes allumées côté nuit
-      float grain=pow(bruit(q*120.),5.)*2.+pow(bruit(q*260.),6.)*3.;
-      col+=vec3(1.,.72,.45)*ville*grain*(1.-jour)*2.;
-      float n1=f(q*5.+vec3(uT*.008,0.,f(q*9.)*.9)),nu=smoothstep(.5,.78,n1);
-      col=mix(col,vec3(.0003,.058,.0464)+jour*vec3(.1278,.7213,.5965),nu*.75);
-      float r=pow(1.-max(dot(N,V),0.),3.2);col+=vec3(0,.9156,.7395)*r*(.55+jour*1.6);
+      vec3 q=n;float pr=length(cameraPosition-w),ang=acos(clamp(dot(N,uB0),-1.,1.));vec2 d=vec2(N.x,dot(N,uN0));d=d/max(length(d),1e-5)*pow(ang/1.35,.6)*.5;
+      float vl=texture2D(uC,.5+d).g;d+=(vec2(bruit(q*46.),bruit(q*46.+9.))-.5)*.016+(vec2(bruit(q*170.),bruit(q*170.+9.))-.5)*.006;vec4 k=texture2D(uC,.5+d);float bord=1.-smoothstep(1.2,1.34,ang),terre=smoothstep(.35,.65,k.r)*bord,jour=smoothstep(-.12,.45,dot(N,S));
+      float relief=f(q*22.);vec3 col=mix(vec3(.0006,.022,.026),vec3(.004,.085,.066)*(.45+1.1*relief),terre);
+      col+=vec3(0,.16,.13)*(smoothstep(.02,.4,k.r)-smoothstep(.4,.9,k.r))*bord;                                   // le liseré des côtes
+      col+=jour*mix(vec3(0,.13,.125),vec3(.03,.27,.20)*(.5+relief),terre)*1.2;
+      col+=vec3(1.,.70,.40)*vl*vl*bord*(1.-jour*.7)*3.2;                                                          // les villes allumées
+      float n1=f(q*5.+vec3(uT*.008,0.,f(q*9.)*.9)),nu=smoothstep(.53,.8,n1)*(1.-.75*smoothstep(.34,.05,ang));
+      col=mix(col,vec3(.03,.13,.125)+jour*vec3(.22,.72,.62),nu*.6);
+      float r=pow(1.-max(dot(N,V),0.),3.2)*smoothstep(1.,9.,pr);col+=vec3(0,.9156,.7395)*r*(.55+jour*1.6);
       float A=1.-uF;gl_FragColor=vec4(col*A,A);}`}));
   terre.position.copy(CT);espace.add(terre);
   const air=new T.Mesh(new T.SphereGeometry(RT*1.09,64,48),new T.ShaderMaterial({...melange,side:T.BackSide,depthWrite:false,uniforms:{uF:fondu},
@@ -66,17 +86,41 @@ function creerLieu({T,env,petit,BRUIT,temps}){
         h[y*n+x]+=f*((q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v)}}
     for(let i=0;i<n*n;i++){d[i*4]=d[i*4+1]=d[i*4+2]=h[i]*255;d[i*4+3]=255}
     const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
-  const nue={uJc:{value:0},uA:{value:0},uP:{value:0},uT:temps,uK:{value:1},uB:{value:texB}};
+  const nue={uJc:{value:0},uA:{value:0},uP:{value:0},uT:temps,uK:{value:1},uB:{value:texB},uV:{value:0}};
   const NN=petit?22:32,nuages=new T.Mesh((()=>{const g=new T.InstancedBufferGeometry(),b=new T.PlaneGeometry(1,1);g.index=b.index;g.attributes.position=b.attributes.position;g.attributes.uv=b.attributes.uv;
       const a=new Float32Array(NN*4);for(let i=0;i<NN;i++)a.set([al()*6.283,3+al()*13,i/NN,al()],i*4);g.setAttribute("a",new T.InstancedBufferAttribute(a,4));g.instanceCount=NN;return g})(),
     new T.ShaderMaterial({...melange,depthWrite:false,depthTest:false,uniforms:nue,
       vertexShader:`attribute vec4 a;uniform float uP,uT,uK;varying vec2 v,ec;varying float f,s;void main(){v=uv;s=a.w;
         float z=fract(a.z+uP+uT*.008);f=smoothstep(0.,.3,z)*smoothstep(1.,.86,z);
         vec3 c=vec3(cos(a.x)*a.y*uK,sin(a.x)*a.y,-52.*(1.-z));float t=12.+a.w*12.;gl_Position=projectionMatrix*vec4(c+vec3(position.x*t*1.5,position.y*t,0.),1.);ec=gl_Position.xy/max(gl_Position.w,.01);}`,
-      fragmentShader:`varying vec2 v,ec;varying float f,s;uniform float uA,uJc;uniform sampler2D uB;
+      fragmentShader:`varying vec2 v,ec;varying float f,s;uniform float uA,uJc,uV;uniform sampler2D uB;
         void main(){vec2 p=v-.5;float r=length(p)*2.;if(r>1.)discard;float n=texture2D(uB,p*.43+vec2(s*7.3,s*3.1)).r;float d=smoothstep(.3,1.,n+(1.-r)*.42-.14)*smoothstep(1.,.35,r);
-        float l=.35+.65*smoothstep(-.4,.45,p.y+n*.3);d*=smoothstep(-.35,1.05,length(ec));float A=d*f*uA*.62;gl_FragColor=vec4(mix(mix(vec3(.0005,.0038,.0031),vec3(.0054,.0199,.0171),l),mix(vec3(.45,.5,.55),vec3(.9,.92,.92),l),uJc)*A,A);}`}));
+        float l=.35+.65*smoothstep(-.4,.45,p.y+n*.3);d*=mix(smoothstep(-.35,1.05,length(ec)),1.,uV);float A=min(1.,d*f*uA*1.25);gl_FragColor=vec4(mix(mix(vec3(.012,.045,.052),vec3(.34,.52,.52),l*l*(.45+1.1*n)),mix(vec3(.45,.5,.55),vec3(.9,.92,.92),l),uJc)*A,A);}`}));
   nuages.frustumCulled=false;nuages.renderOrder=50;scene.add(nuages);
+  // le cœur du nuage : plein écran, il cache le passage de l'espace à la ville et se déchire depuis le centre
+  const coeur=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({...melange,depthWrite:false,depthTest:false,uniforms:nue,
+    vertexShader:"varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader:`varying vec2 v;uniform float uV,uP,uK;uniform sampler2D uB;
+      void main(){vec2 p=v*vec2(uK,1.)*(uK<1.?1.45:1.);float n=0.,s=0.;for(int i=0;i<3;i++){float z=fract(uP*.55+float(i)/3.),a=sin(3.1416*z);n+=a*(texture2D(uB,p*(.62-.56*z)+float(i)*.37).r*.65+texture2D(uB,p*(1.9-1.7*z)+float(i)*.71).r*.35);s+=a;}n/=s;
+        float A=smoothstep(1.-uV*1.35,1.35-uV*1.35,n*.75+length(v)*.16);vec3 c=mix(vec3(.018,.06,.068),vec3(.42,.60,.60),smoothstep(.36,.66,n+v.y*.08));gl_FragColor=vec4(c*A,A);}`}));
+  coeur.frustumCulled=false;coeur.renderOrder=49;scene.add(coeur);
+  // la mer de nuages : on la survole face à la lueur de l'aube, puis on s'y enfonce avant de voir la ville
+  const mer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:false,depthTest:false,fog:false,transparent:true,uniforms:{uB:nue.uB,uK:nue.uK,uT:temps,uS:{value:0}},
+    vertexShader:"varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader:`varying vec2 v;uniform float uK,uT,uS;uniform sampler2D uB;
+      float nu(vec2 p){return texture2D(uB,p).r*.50+texture2D(uB,p*2.3+.31).r*.28+texture2D(uB,p*5.6+.67).r*.15+texture2D(uB,p*13.+.17).r*.07;}
+      void main(){float pl=uS*uS*uS,hor=.16+.34*pl,haut=1.75-1.9*pl;vec2 q=vec2(v.x*uK,v.y-hor);vec2 so=vec2(.42*min(1.,uK),.13);float g=length(q-so),y=q.y;
+        vec3 c=mix(vec3(.30,.155,.095),vec3(.022,.115,.12),smoothstep(-.02,.42,y));c=mix(c,vec3(.003,.024,.03),smoothstep(.25,1.,y));c+=vec3(.75,.38,.17)*(exp(-g*4.2)*.75+exp(-g*g*90.)*.9);
+        vec3 ho=mix(vec3(.17,.12,.10),vec3(.50,.27,.15),exp(-abs(q.x-so.x)*1.6));
+        const float N=${petit?"11.":"15."};float av=uS*5.2+uT*.16,fr=fract(av),en=floor(av);
+        for(float i=0.;i<N;i++){float f=(i+fr)/N,z=.62*pow(26.,1.-f),id=mod(i-en,64.);      // du plus loin au plus proche
+          vec2 w=vec2(q.x*z,q.y*z+haut),b=vec2(w.x*.030+id*.377,w.y*.052+id*.193);
+          float gros=(texture2D(uB,vec2(w.x*.0135+id*.291,id*.137)).r-.5)*4.6,n=nu(b),e=gros-w.y+(n-.5)*5.2;if(e<=0.)continue;
+          float a=smoothstep(0.,.85,e)*smoothstep(1.,.90,f)*smoothstep(0.,.08,f),r=n-nu(b+normalize(vec2(so.x*z*.5-w.x*.18,2.2))*.021);      // la face tournée vers la lueur s'éclaire
+          float l0=.38+r*4.2+exp(-e*.85)*.32-e*.04,l=l0<.0?0.:1.-exp(-l0*l0*1.9),lo=exp(-abs(q.x-so.x)*1.5);
+          vec3 k=mix(vec3(.006,.030,.038),vec3(.115,.225,.23),l*l*1.15);k+=vec3(.70,.35,.18)*l*l*l*(.16+.75*lo);k=mix(k,ho,(1.-exp(-z*.062))*.9);c=mix(c,k,a);}
+        gl_FragColor=vec4(c,1.);}`}));
+  mer.frustumCulled=false;mer.renderOrder=48;mer.visible=false;scene.add(mer);
 
   /* ================= VILLE ================= */
   const ville=new T.Group();scene.add(ville);
@@ -983,8 +1027,15 @@ function creerLieu({T,env,petit,BRUIT,temps}){
     // la tête
     H.position.set(0,.68,.012);H.scale.set(1.09,1.02,1.05);B.add(H);
     {const t=mets(new T.SphereGeometry(.1,36,28),pe,0,.12,0,H);t.scale.set(.88,1.22,1.02);
-      const dg=new T.SphereGeometry(.1,40,24,0,6.283,0,1.75);dg.rotateX(-.8);mets(dg,mat(0x6b4a38,.95,0,{envMapIntensity:.3}),0,.122,-.002,H).scale.set(.905,1.265,1.045);const cg=new T.SphereGeometry(.1,40,22,0,6.283,0,1.36);cg.rotateX(-.42);const ch=mets(cg,poil,0,.122,-.002,H);ch.scale.set(.93,1.31,1.08);      // cheveux courts, plus longs dessus
-      const ba=mets(new T.SphereGeometry(.103,36,18,-.25,3.64,1.86,1.28),poil,0,.121,.001,H);ba.scale.set(.9,1.24,1.06);      // barbe
+      // le dégradé : une seule couche, pleine dessus, qui s'efface vers la nuque et les tempes, sans bord net
+      const li=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)},front=(y,az)=>{const e=.6-.85*li(.85,1.3,az);return li(e-.05,e+.05,y)};
+      const cheveux=toile(1024,512,(g,w,h)=>{const im=g.createImageData(w,h),d=im.data;for(let b=0,o=0;b<h;b++){const th=(b+.5)/h*Math.PI,y=Math.cos(th);for(let a=0;a<w;a++,o+=4){const ph=(a+.5)/w*6.2832,az=Math.acos(Math.max(-1,Math.min(1,Math.sin(ph))));
+        const k=Math.pow(li(-.82,.3,y),1.15)*front(y,az),gr=Math.random(),c=.8+.4*gr;d[o]=34*c;d[o+1]=22*c;d[o+2]=16*c;d[o+3]=255*Math.min(1,k*(1+(gr-.5)*.5*(1-k)))}}g.putImageData(im,0,0)});
+      const cg=new T.SphereGeometry(.1,64,48),cp=cg.attributes.position;for(let i=0;i<cp.count;i++){const x=cp.getX(i)*10,y=cp.getY(i)*10,z=cp.getZ(i)*10,az=Math.acos(Math.max(-1,Math.min(1,z/Math.max(.001,Math.hypot(x,z))))),k=1+.05*li(.2,.8,y)*front(y,az);cp.setXYZ(i,x*k/10,y*k/10,z*k/10)}cg.computeVertexNormals();
+      mets(cg,mat(0xffffff,.95,0,{map:cheveux,transparent:true,depthWrite:false,envMapIntensity:.25}),0,.121,-.001,H).scale.set(.892,1.235,1.034);
+      const barbe=toile(1024,512,(g,w,h)=>{const im=g.createImageData(w,h),d=im.data;for(let b=0,o=0;b<h;b++){const th=(b+.5)/h*Math.PI,y=Math.cos(th);for(let a=0;a<w;a++,o+=4){const ph=(a+.5)/w*6.2832,az=Math.acos(Math.max(-1,Math.min(1,Math.sin(ph)))),l=-.29+.3*li(.7,1.45,az);
+        const k=(1-li(l-.05,l+.05,y))*(1-li(1.3,1.8,az))*li(-1,-.93,y),gr=Math.random(),c=.8+.4*gr;d[o]=34*c;d[o+1]=22*c;d[o+2]=16*c;d[o+3]=255*Math.min(1,k*(1+(gr-.5)*.5*(1-k)))}}g.putImageData(im,0,0)});
+      mets(new T.SphereGeometry(.103,48,36),mat(0xffffff,.95,0,{map:barbe,transparent:true,depthWrite:false,envMapIntensity:.25}),0,.121,.001,H).scale.set(.9,1.24,1.06);      // barbe, fondue dans les tempes
       for(const q of[-1,1]){const mo=os([q*.004,.082,.106],[q*.032,.07,.098],.0085,.006,poil,H);const so=os([q*.016,.158,.0985],[q*.056,.162,.083],.0075,.005,poil,H);
         const oe=mets(new T.SphereGeometry(.0125,16,12),blc,q*.034,.135,.088,H);oe.scale.set(1.15,.72,.6);mets(new T.SphereGeometry(.0062,12,10),mat(0x2a1a10,.3),q*.034,.135,.0945,H);
         const pa=mets(new T.SphereGeometry(.0138,16,8,0,6.283,0,1.35),pe,q*.034,.1365,.088,H);pa.scale.set(1.15,.76,.66);pa.rotation.x=.35;
@@ -1184,7 +1235,7 @@ function creerLieu({T,env,petit,BRUIT,temps}){
     dir.userData.feu=[[15.05,0,0],[-18.6,0,0],[1.2,-6.65,0]].map(a=>pose(boule,lueur(5,.35,.3),...a,dir));dir.userData.feu.forEach(o=>o.scale.setScalar(.24))}
   dir.rotation.order="YXZ";let dirT=null,dirF=0;
   const majDir=(e,p,nk)=>{const o=Math.max(0,Math.min(1,(1.35-large)/.9)),t=e.t;      // téléphone : tour plus serré, dirigeable plus petit
-    dir.visible=p>.335&&p<.52;if(!dir.visible){dirT=null;return}
+    dir.visible=p>.25&&p<.52;if(!dir.visible){dirT=null;return}
     if(dirT===null){dirT=t;dirF=0}
     // un tour en 50 s, autour du studio : il ralentit quand un flanc nous fait face et file dans les virages
     const u=(t-dirT)*.1257-.55,a=u-.36*Math.sin(2*u),c=Math.cos(a),s=Math.sin(a),rx=46-o*30,rz=29,f=Math.floor(u/Math.PI);
@@ -1204,8 +1255,9 @@ function creerLieu({T,env,petit,BRUIT,temps}){
 
   /* ================= CAMÉRA ================= */
   // p, position (3), point regardé (3)
-  const O=courbe([[0,0,0,30, 0,2.6,-12],[.03,0,-.4,28.5, 0,1.4,-12],[.1,0,-4,14, 0,-17,-11],[.19,1.4,-8.6,-1.5, 0,-26,-12]]);
-  const V=courbe([[.33,-78,128,124, -8,4,-48],[.385,-44,88,120, -4,8,-42],[.425,-19,60,115, 0,14,-30],[.455,-9.5,38,96, 0,11,0],[.48,-2.8,18.5,75, 0,8.6,14],[.5,-.4,7.6,53, 0,8,12],[.515,0,4.5,36.5, 0,9.6,5],[.528,0,5.4,25.5, 0,14.5,0],[.541,0,10.6,16.2, 0,19.6,-4],[.554,0,17.2,9.4, 0,21.6,-8],[.567,0,21.1,4.2, 0,21.65,-8.4],[.585,0,21.97,-.75, 0,21.5,-8.4],[.615,.2,21.9,-1.7, .5,21.45,-8],
+  const sB=BCN.clone().multiplyScalar(RT).add(CT),vers=d=>[sB.x+BCN.x*d,sB.y+BCN.y*d,sB.z+BCN.z*d];      // d : hauteur au-dessus de Barcelone
+  const O=courbe([[0,0,0,30, 0,2.6,-12],[.025,0,1.2,28, 0,-.6,-8],[.06,0,4.5,19.5, 0,-5.4,-2],[.095,...vers(8.6), ...vers(0)],[.13,...vers(4.2), ...vers(0)],[.165,...vers(2.1), ...vers(0)],[.2,...vers(1.05), ...vers(0)],[.24,...vers(.5), ...vers(0)]]);
+  const V=courbe([[.24,-34,290,-38, -34,0,-44],[.30,-38,232,-42.5, -38,0,-47.5],[.322,-39,219,-44.5, -39,0,-49],[.36,-40,98,-45.5, -40,0,-51],[.374,-43,73,-23, -40,57,-51],[.385,-47,70,6, -38,48,-51],[.41,-22,62,106, -2,17,-32],[.425,-15,60,118, 0,14,-30],[.455,-9.5,38,96, 0,11,0],[.48,-2.8,18.5,75, 0,8.6,14],[.5,-.4,7.6,53, 0,8,12],[.515,0,4.5,36.5, 0,9.6,5],[.528,0,5.4,25.5, 0,14.5,0],[.541,0,10.6,16.2, 0,19.6,-4],[.554,0,17.2,9.4, 0,21.6,-8],[.567,0,21.1,4.2, 0,21.65,-8.4],[.585,0,21.97,-.75, 0,21.5,-8.4],[.615,.2,21.9,-1.7, .5,21.45,-8],
     [.655,1.6,21.72,-2.2, 2.85,21.42,-4.2],[.72,2.05,21.76,-2.05, 2.92,21.42,-4.2],[.775,.95,22.25,-3.7, .05,21.38,-7.4],[.85,-.85,22.2,-3.7, -.05,21.38,-7.4],[.905,-2.98,21.98,-3.95, -3.9,20.86,-5.0],[1,-3.15,21.82,-3.95, -3.9,20.88,-4.97]]);
   const cible=new T.Vector3(),dec=new T.Vector3(),objet=new T.Object3D(),teinte=new T.Color();
   let large=1,range=false;
@@ -1213,10 +1265,12 @@ function creerLieu({T,env,petit,BRUIT,temps}){
 
   /* e : t, p, fin, arrivee (0-1), sx, sy (souris), fond (couleur affichée), eteint (0-1 : extinction vers la réservation) */
   function maj(e){
-    const enBas=e.fin>0,p=enBas?.012*(1-e.fin):e.p,sol=!enBas&&p>.3;
-    fondu.value=enBas?1-e.fin:Math.min(1,Math.max(0,(p-.125)/.055));
-    espace.visible=enBas||p<.182;ville.visible=sol&&p<.6;st.visible=sol&&p>.4;
-    nue.uA.value=enBas?0:Math.min(1,Math.max(0,(p-.11)/.06))*Math.min(1,Math.max(0,(.42-p)/.08))*(1-.68*Math.min(1,Math.max(0,(p-.165)/.03))*Math.min(1,Math.max(0,(.35-p)/.03)));nuages.visible=nue.uA.value>0;nue.uP.value=p*9;
+    const enBas=e.fin>0,p=enBas?.012*(1-e.fin):e.p,sol=!enBas&&p>.24;
+    fondu.value=enBas?1-e.fin:Math.min(1,Math.max(0,(p-.215)/.025));
+    espace.visible=enBas||p<.242;ville.visible=sol&&p<.6;st.visible=sol&&p>.4;
+    const entre=(a,b)=>{const o=Math.min(1,Math.max(0,(p-a)/(b-a)));return o*o*(3-2*o)};
+    const clair=entre(.195,.206)*(1-entre(.226,.239));mer.visible=!enBas&&p>.194&&p<.2405;if(!mer.userData.pret){mer.userData.pret=1;mer.visible=true}      /* une image d'avance, cachée par le chargement : pas de saccade en vol */mer.material.uniforms.uS.value=Math.min(1,Math.max(0,(p-.195)/.044));
+    nue.uA.value=enBas?0:entre(.115,.185)*(1-entre(.255,.302))*(1-clair);nue.uV.value=enBas?0:entre(.155,.194)*(1-entre(.245,.296))*(1-clair);coeur.visible=nue.uV.value>.001;nuages.visible=nue.uA.value>0;nue.uP.value=p*13;
     nue.uJc.value=enBas?0:e.jour||0;
     const k=(sol?V:O)(p);
     cam.position.set(k[0],k[1],k[2]);cible.set(k[3],k[4],k[5]);
@@ -1236,13 +1290,13 @@ function creerLieu({T,env,petit,BRUIT,temps}){
     if(nk.secousse>0){const q=nk.secousse,t=e.t;cible.x+=(Math.sin(t*47)+Math.sin(t*31+1))*q;cible.y+=(Math.sin(t*53+2)+Math.sin(t*37))*q}
     const d=nk.plan?.4:sol?3-2.84*pose1(.41,.55):.6;       // la souris déplace un peu la tête
     dec.set(e.sx*d,e.sy*d*.5,0).applyQuaternion(cam.quaternion);cam.position.add(dec);cam.lookAt(cible);
-    if(!sol)cam.rotateZ((1-e.arrivee)*.06+Math.max(0,p-.03)*3);else if(p<.55)cam.rotateZ(.187*((.55-p)/.22)**2);
+    if(!sol)cam.rotateZ((1-e.arrivee)*.06+Math.sin(Math.min(1,p/.24)*Math.PI)*.10);else if(p<.37){const o=Math.min(1,Math.max(0,(p-.322)/.044));cam.rotateZ(-(.62-(p-.24)*1.4)*(1-o*o*(3-2*o)))}
     // aspiré dans l'écran du haut
     aspire.value=e.asp||0;
     if(e.asp>0){const q=e.asp,a=q**2.8,s=Math.min(1,q*1.7),o=s*s*(3-2*s);cta.getWorldPosition(dec);cible.lerp(dec,o);dec.z+=.17;cam.position.lerp(dec,a);cam.lookAt(cible);cam.rotateZ(a*1.5);cam.fov=fov+Math.sin(Math.PI*Math.min(1,q*1.02))*42;cam.updateProjectionMatrix()}
     // la brume prend la couleur du ciel affiché (inverse du réglage final de l'image)
     if(sol){const inv=v=>-Math.log(1-Math.min(.985,Math.pow(v,2.05)))/1.15;brume.value.setRGB(inv(e.fond.r),inv(e.fond.g),inv(e.fond.b));
-      dens.value=p<.4?.0052+.03*((.4-Math.max(.33,p))/.07)**2:.0052;if(J)dens.value*=.5;dens.value+=nk.poussiere*.004;if(nk.plan===2)dens.value*=.36;
+      dens.value=.0016+.0036*entre(.33,.45);if(J)dens.value*=.5;dens.value+=nk.poussiere*.004;if(nk.plan===2)dens.value*=.36;
       const o=Math.min(1,Math.max(0,(p-.505)/.035)),q=o*o*(3-2*o);battants.forEach(b=>b.g.position.x=b.s*(.85+1.66*q))}
     if(st.visible){      const fm=duo(e.t,p,Math.min(1,Math.max(0,nk.ciel)));joint.updateWorldMatrix(true,false);plume.position.set(-.066,0,0).applyMatrix4(joint.matrixWorld);st.worldToLocal(plume.position);plume.scale.setScalar(1-.55*fm.main);plume.lookAt(cam.position.x,plume.getWorldPosition(dec).y,cam.position.z);braise.color.setRGB(2.2+Math.sin(e.t*1.3)*.9+fm.tire*7,.5+Math.sin(e.t*1.3)*.22+fm.tire*2,.09+fm.tire*.2);
       // il hoche la tête en rythme

@@ -216,9 +216,9 @@ function creerMonde(cv){
     const vh=VH*cz/10;
     souris.value.set(present?main.x*vh*cam.aspect/2:99,present?main.y*vh/2:99,0);
     if(choc){u.uChoc.value.set(choc[0]*vh*cam.aspect/2,choc[1]*vh/2,t);choc=null}
-    u.uLum.value=e.fin>0?.14+.16*e.fin:e.apres>0?.05*borne(e.apres*3):cles(p,[[.015,.3],[.08,1],[.32,1],[.42,.32],[.48,.32],[.54,0]]);cendres.visible=u.uLum.value>0;      // pas de poussière dans le studio
+    u.uLum.value=e.fin>0?.14+.16*e.fin:e.apres>0?.05*borne(e.apres*3):cles(p,[[.015,.3],[.08,1],[.32,1],[.42,.32],[.48,.32],[.54,0]]);if(!(e.fin>0||e.apres>0))u.uLum.value*=1-.86*cles(p,[[.1,0],[.2,1],[.3,1],[.42,0]]);cendres.visible=u.uLum.value>0;      // pas de poussière dans le studio
     
-    const bl=e.apres>0||e.fin>0?0:cles(p,[[.09,0],[.17,1],[.335,1],[.4,0]]);u.uLum.value*=1-bl*.5;finale.uniforms.uG.value=bl;
+    const bl=e.apres>0||e.fin>0?0:0;u.uLum.value*=1-bl*.5;finale.uniforms.uG.value=bl;
     finale.uniforms.fond.value.copy(NUIT).lerp(GALAXIE,bl);
     const bombe=etatBombe(t),ci=e.fin>0?0:bombe.ciel*borne((p-.365)/.035)*(1-borne(e.apres*2));
     const enVille=e.fin>0||!villeDeJour?0:doux(borne((p-.325)/.055))*(1-borne(e.apres*2)),jour=enVille*(1-ci);      // le ciel bleu, sous les nuages
@@ -247,5 +247,5 @@ function creerMonde(cv){
   const haut=()=>{tailler();return .5-(.62+tailleLettres()*(demi+.1))/VH};
   if(!tailler())throw Error("canvas vide");
   rendu.compile(scene,cam);rendu.compile(lieu.scene,lieu.cam);
-  return{image,haut,disque:()=>lieu.zoneDisque(L,H),dirigeable:()=>lieu.zoneDir(L,H)};
+  return{image,haut,naitre:()=>{motNe=null},disque:()=>lieu.zoneDisque(L,H),dirigeable:()=>lieu.zoneDir(L,H)};
 }
