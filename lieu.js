@@ -104,23 +104,6 @@ function creerLieu({T,env,petit,BRUIT,temps}){
       void main(){vec2 p=v*vec2(uK,1.)*(uK<1.?1.45:1.);float n=0.,s=0.;for(int i=0;i<3;i++){float z=fract(uP*.55+float(i)/3.),a=sin(3.1416*z);n+=a*(texture2D(uB,p*(.62-.56*z)+float(i)*.37).r*.65+texture2D(uB,p*(1.9-1.7*z)+float(i)*.71).r*.35);s+=a;}n/=s;
         float A=smoothstep(1.-uV*1.35,1.35-uV*1.35,n*.75+length(v)*.16);vec3 c=mix(vec3(.018,.06,.068),vec3(.42,.60,.60),smoothstep(.36,.66,n+v.y*.08));gl_FragColor=vec4(c*A,A);}`}));
   coeur.frustumCulled=false;coeur.renderOrder=49;scene.add(coeur);
-  // la mer de nuages : on la survole face à la lueur de l'aube, puis on s'y enfonce avant de voir la ville
-  const mer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthWrite:false,depthTest:false,fog:false,transparent:true,uniforms:{uB:nue.uB,uK:nue.uK,uT:temps,uS:{value:0}},
-    vertexShader:"varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader:`varying vec2 v;uniform float uK,uT,uS;uniform sampler2D uB;
-      float nu(vec2 p){return texture2D(uB,p).r*.50+texture2D(uB,p*2.3+.31).r*.28+texture2D(uB,p*5.6+.67).r*.15+texture2D(uB,p*13.+.17).r*.07;}
-      void main(){float pl=uS*uS*uS,hor=.16+.34*pl,haut=1.75-1.9*pl;vec2 q=vec2(v.x*uK,v.y-hor);vec2 so=vec2(.42*min(1.,uK),.13);float g=length(q-so),y=q.y;
-        vec3 c=mix(vec3(.30,.155,.095),vec3(.022,.115,.12),smoothstep(-.02,.42,y));c=mix(c,vec3(.003,.024,.03),smoothstep(.25,1.,y));c+=vec3(.75,.38,.17)*(exp(-g*4.2)*.75+exp(-g*g*90.)*.9);
-        vec3 ho=mix(vec3(.17,.12,.10),vec3(.50,.27,.15),exp(-abs(q.x-so.x)*1.6));
-        const float N=${petit?"11.":"15."};float av=uS*5.2+uT*.16,fr=fract(av),en=floor(av);
-        for(float i=0.;i<N;i++){float f=(i+fr)/N,z=.62*pow(26.,1.-f),id=mod(i-en,64.);      // du plus loin au plus proche
-          vec2 w=vec2(q.x*z,q.y*z+haut),b=vec2(w.x*.030+id*.377,w.y*.052+id*.193);
-          float gros=(texture2D(uB,vec2(w.x*.0135+id*.291,id*.137)).r-.5)*4.6,n=nu(b),e=gros-w.y+(n-.5)*5.2;if(e<=0.)continue;
-          float a=smoothstep(0.,.85,e)*smoothstep(1.,.90,f)*smoothstep(0.,.08,f),r=n-nu(b+normalize(vec2(so.x*z*.5-w.x*.18,2.2))*.021);      // la face tournée vers la lueur s'éclaire
-          float l0=.38+r*4.2+exp(-e*.85)*.32-e*.04,l=l0<.0?0.:1.-exp(-l0*l0*1.9),lo=exp(-abs(q.x-so.x)*1.5);
-          vec3 k=mix(vec3(.006,.030,.038),vec3(.115,.225,.23),l*l*1.15);k+=vec3(.70,.35,.18)*l*l*l*(.16+.75*lo);k=mix(k,ho,(1.-exp(-z*.062))*.9);c=mix(c,k,a);}
-        gl_FragColor=vec4(c,1.);}`}));
-  mer.frustumCulled=false;mer.renderOrder=48;mer.visible=false;scene.add(mer);
 
   /* ================= VILLE ================= */
   const ville=new T.Group();scene.add(ville);
@@ -1269,8 +1252,7 @@ function creerLieu({T,env,petit,BRUIT,temps}){
     fondu.value=enBas?1-e.fin:Math.min(1,Math.max(0,(p-.215)/.025));
     espace.visible=enBas||p<.242;ville.visible=sol&&p<.6;st.visible=sol&&p>.4;
     const entre=(a,b)=>{const o=Math.min(1,Math.max(0,(p-a)/(b-a)));return o*o*(3-2*o)};
-    const clair=entre(.195,.206)*(1-entre(.226,.239));mer.visible=!enBas&&p>.194&&p<.2405;if(!mer.userData.pret){mer.userData.pret=1;mer.visible=true}      /* une image d'avance, cachée par le chargement : pas de saccade en vol */mer.material.uniforms.uS.value=Math.min(1,Math.max(0,(p-.195)/.044));
-    nue.uA.value=enBas?0:entre(.115,.185)*(1-entre(.255,.302))*(1-clair);nue.uV.value=enBas?0:entre(.155,.194)*(1-entre(.245,.296))*(1-clair);coeur.visible=nue.uV.value>.001;nuages.visible=nue.uA.value>0;nue.uP.value=p*13;
+    nue.uA.value=enBas?0:entre(.115,.2)*(1-entre(.255,.302));nue.uV.value=enBas?0:entre(.165,.228)*(1-entre(.245,.296));coeur.visible=nue.uV.value>.001;nuages.visible=nue.uA.value>0;nue.uP.value=p*13;
     nue.uJc.value=enBas?0:e.jour||0;
     const k=(sol?V:O)(p);
     cam.position.set(k[0],k[1],k[2]);cible.set(k[3],k[4],k[5]);

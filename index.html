@@ -232,7 +232,7 @@ html:not(.d3) .v3{display:none}
 #monde{position:fixed;inset:0;width:100%;height:100vh;height:max(100lvh,var(--plein,0px));z-index:0;opacity:0;pointer-events:none}
 .film,main,footer{position:relative;z-index:1}
 .d3 #monde{opacity:1}
-.d3 .film{height:705vh;height:calc(var(--vh,1vh)*705)}
+.d3 .film{height:675vh;height:calc(var(--vh,1vh)*675)}
 .d3 .a0 p{text-shadow:0 0 14px #040c0c,0 0 4px #040c0c}
 .duo{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .btn.s{background:#040c0c99;color:#fff;border-color:var(--arc)}.btn.s:hover{background:var(--volt)}
@@ -689,7 +689,7 @@ const tampon=(c,W,H)=>{                    // prépare un canvas net à la bonne
 };
 let recaler=()=>{};
 // [part du défilement en écrans, position dans le voyage] : la plongée, la ville et son dirigeable, l'arc, le studio, les étapes
-const TRAJET=(()=>{const k=[[0,0],[.62,.082],[.82,.09],[1.05,.194],[1.42,.234],[1.62,.30],[1.92,.322],[2.22,.374],[2.48,.41],[2.8,.421],[3.25,.522],[3.38,.53],[3.65,.588],[4.05,.622],[4.75,.725],[5.4,.85],[6.05,1]],n=k.length,L=k[n-1][0],x=k.map(a=>a[0]/L),y=k.map(a=>a[1]);
+const TRAJET=(()=>{const k=[[0,0],[.62,.082],[.82,.09],[1.12,.24],[1.32,.30],[1.62,.322],[1.92,.374],[2.18,.41],[2.5,.421],[2.95,.522],[3.08,.53],[3.35,.588],[3.75,.622],[4.45,.725],[5.1,.85],[5.75,1]],n=k.length,L=k[n-1][0],x=k.map(a=>a[0]/L),y=k.map(a=>a[1]);
   const d=x.slice(1).map((v,i)=>(y[i+1]-y[i])/(v-x[i])),m=x.map((_,i)=>i===0?d[0]:i===n-1?d[n-2]:2*d[i-1]*d[i]/(d[i-1]+d[i]));      // pentes adoucies : pas d'à-coup entre deux étapes
   return q=>{q=borne(q);let i=0;while(i<n-2&&q>x[i+1])i++;const h=x[i+1]-x[i],t=(q-x[i])/h,u=t*t,w=u*t;return borne((2*w-3*u+1)*y[i]+(w-2*u+t)*h*m[i]+(3*u-2*w)*y[i+1]+(w-u)*h*m[i+1])}})();
 const trajet=q=>document.documentElement.classList.contains("d3")?TRAJET(q):q;
@@ -825,7 +825,7 @@ function film(){
   let vol=0;const poser=()=>{vol=0};
   ["wheel","touchstart","keydown","pointerdown"].forEach(x=>addEventListener(x,poser,{passive:true}));
   // [secondes, moment du voyage] : la chute accélère, on perce les nuages, on freine sur la ville, puis on passe la fenêtre
-  const VOL=[[0,0],[.5,.02],[1.2,.08],[1.7,.088],[2.3,.165],[2.6,.196],[4.6,.232],[4.95,.262],[5.25,.30],[6.7,.322],[7.35,.362],[7.75,.374],[8.25,.384],[9,.41],[10.3,.419],[11.2,.522],[11.5,.529],[12.2,.588],[12.7,.605]];
+  const VOL=[[0,0],[.5,.02],[1.2,.08],[1.7,.088],[2.3,.17],[2.75,.25],[3.2,.30],[4.7,.322],[5.35,.362],[5.75,.374],[6.25,.384],[7,.41],[8.3,.419],[9.2,.522],[9.5,.529],[10.2,.588],[10.7,.605]];
   const auVol=(()=>{const n=VOL.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((VOL[i+1][1]-VOL[i][1])/(VOL[i+1][0]-VOL[i][0]));
     for(let i=0;i<n;i++)m.push(i===0||i===n-1?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
     return s=>{if(s>=VOL[n-1][0])return VOL[n-1][1];let i=0;while(s>VOL[i+1][0])i++;const h=VOL[i+1][0]-VOL[i][0],t=(s-VOL[i][0])/h,u=t*t,w=u*t;return(2*w-3*u+1)*VOL[i][1]+(w-2*u+t)*h*m[i]+(3*u-2*w)*VOL[i+1][1]+(w-u)*h*m[i+1]}})();
