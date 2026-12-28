@@ -415,6 +415,8 @@ const IMAGES={
 const MUSIQUE={active:true,volume:.5,duree:15,base:"sons/",titres:[
   ["Barcelona Lova","barcelona-lova.m4a","Mizay"],
   ["HLW","hlw.m4a","1romojo"],
+  ["Mentiroso","mentiroso.m4a","Hysterika"],
+  ["Barbie","barbie.m4a","Mizay"],
   ["Zombieland","chef.m4a","Chef"],
   ["Mouillée","mouillee.m4a","Mizay"],
   ["Sport","sport.m4a","Milan"],
@@ -1091,7 +1093,7 @@ html,body{overflow-x:clip}      /* les éléments qui arrivent en glissant n'él
 .lecteur .l-v{display:flex;align-items:center;gap:10px;margin-bottom:12px}.lecteur .l-v svg{width:17px;height:17px;flex:none;opacity:.75}
 .lecteur .l-l{display:flex;flex-wrap:wrap;gap:6px}
 .lecteur .l-l button{min-height:32px;padding:0 10px;border:1px solid #ffffff3d;border-radius:8px;background:none;color:#fff;font-size:13px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.lecteur .l-l button:hover{border-color:var(--cta);color:var(--cta)}.lecteur .l-l [aria-pressed=true]{border-color:var(--cta);background:var(--cta);color:var(--cta-t);font-weight:600}
+.lecteur .l-l button:hover{border-color:var(--cta);color:var(--cta)}.lecteur .l-l button[aria-pressed=true],.lecteur .l-l button[aria-pressed=true]:hover{border-color:var(--cta);background:var(--cta);color:var(--cta-t);font-weight:600}
 #dir3d{position:fixed;left:0;top:0;z-index:5;border-radius:50%}#dir3d[hidden]{display:none}#dir3d:hover{box-shadow:0 0 0 2px #36ceb999}#dir3d:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #disque3d{position:fixed;left:0;top:0;z-index:5;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}#disque3d[hidden]{display:none}
 #disque3d:hover{box-shadow:0 0 0 2px #36ceb999}#disque3d:active{cursor:grabbing}#disque3d:focus-visible{outline:3px solid #fff;outline-offset:3px}
